@@ -569,9 +569,9 @@ static int spihal_read(sh2_Hal_t *self, uint8_t *pBuffer, unsigned len,
 
   uint16_t packet_size = 0;
 
-  if (!spihal_wait_for_int()) {
+  // SPI INT is active-low. A high level means there is no packet to read.
+  if (digitalRead(_int_pin))
     return 0;
-  }
 
   if (!spi_dev->read(pBuffer, 4, 0x00)) {
     return 0;
