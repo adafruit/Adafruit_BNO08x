@@ -69,6 +69,7 @@
 #endif
 
 #define ADVERT_TIMEOUT_US (200000)
+#define DEFAULT_OP_TIMEOUT_US (1000000)  // used when an op does not set timeout_us
 
 // Command and Subcommand values
 #define SH2_CMD_ERRORS                 1
@@ -488,11 +489,13 @@ static int opProcess(sh2_t *pSh2, const sh2_Op_t *pOp)
     }
 
     uint32_t now_us = start_us;
+
+    // Ops that don't set timeout_us get a default, so a lost reply can't hang the caller forever.
+    uint32_t timeout_us = pOp->timeout_us ? pOp->timeout_us : DEFAULT_OP_TIMEOUT_US;
     
     // While op not complete and not timed out.
     while ((pSh2->pOp != 0) &&
-           ((pOp->timeout_us == 0) ||
-            ((now_us-start_us) < pOp->timeout_us))) {
+           ((now_us-start_us) < timeout_us)) {
         // Service SHTP to poll the device.
         shtp_service(pSh2->pShtp);
 
